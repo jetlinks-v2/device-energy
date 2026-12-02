@@ -1,6 +1,6 @@
 import { facility } from './index'
 import type { Pager, Query } from '../shared/types'
-import type { AllocatedDevice, Allocation, DeviceCatalogCursor, DeviceCatalogSlice, MeterAssociation, MeterRule, MeterStandard } from '../shared/meterBilling'
+import type { AllocatedDevice, Allocation, AllocationImportRow, DeviceCatalogCursor, DeviceCatalogSlice, MeterAssociation, MeterRule, MeterStandard } from '../shared/meterBilling'
 import type { MeterLedgerRow, MeterMonthlyBill, MeterReviewAction, MeterReviewDecision, MeterReviewOutcome, MeterReviewLog } from '../shared/meterBilling'
 const billing = 'configuration/meter-billing'
 /** Only device identity and period cross the confirmation boundary; finance owns quantities and amounts. */
@@ -9,6 +9,8 @@ export const meterApi = {
     facility.post<DeviceCatalogSlice>('configuration/devices/_slice', { query, after }),
   refreshDevices: () => facility.post<number>('configuration/devices/_refresh'),
   allocate: (rows: Allocation[]) => facility.post<AllocatedDevice[]>('configuration/devices', rows),
+  allocationTemplate: () => facility.post<AllocatedDevice[]>('configuration/devices/_import-template'),
+  importAllocations: (rows: AllocationImportRow[]) => facility.post<number>('configuration/devices/_import', rows),
   standards: (project: string) => facility.get<MeterStandard[]>(`${billing}/${encodeURIComponent(project)}/standards`),
   rules: (project: string) => facility.get<MeterRule[]>(`${billing}/${encodeURIComponent(project)}/rules`),
   saveRule: (rule: MeterAssociation) => facility.post<MeterRule>(`${billing}/rules`, rule),

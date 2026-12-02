@@ -4,8 +4,12 @@ import ConditionFilter, { type ConditionFilterTerm, type ConditionFilterField } 
 import { useDeviceConfiguration } from '../../hooks/useDeviceConfiguration'
 import { feText } from '../../shared/i18n'
 import { time } from '../../shared/types'
-import type { AllocatedDevice } from '../../shared/meterBilling'
+import type { AllocatedDevice, MeterType } from '../../shared/meterBilling'
+import { allocationEnergyLabel } from '../../shared/allocationEnergy'
+import AllocationImport from './AllocationImport.vue'
 const vm = reactive(useDeviceConfiguration()), filters = ref<ConditionFilterTerm[]>([])
+const energyOptions = computed(() => (['water', 'electricity', 'gas'] as const)
+  .map(value => ({ value, label: allocationEnergyLabel(value) })))
 const fields: ConditionFilterField[] = [
   { title: feText('deviceName'), dataIndex: 'name', search: { type: 'string' } },
   { title: feText('deviceCode'), dataIndex: 'cloudDeviceId', search: { type: 'string' } },
@@ -16,6 +20,7 @@ const columns = computed(() => [
   { title: feText('deviceCode'), dataIndex: 'cloudDeviceId', width: 180, ellipsis: true },
   { title: feText('productName'), dataIndex: 'productName', width: 150, ellipsis: true },
   { title: feText('project'), dataIndex: 'projectName', width: 170 },
+  { title: feText('energyType'), key: 'energyType', scopedSlots: true, width: 100 },
   { title: feText('configurationState'), key: 'configuration', scopedSlots: true, width: 120 },
   { title: feText('allocationSince'), dataIndex: 'allocationSince', key: 'effective', scopedSlots: true, width: 180 },
   { title: feText('actions'), key: 'actions', scopedSlots: true, width: 90, fixed: 'right' }
@@ -47,13 +52,21 @@ const select = (keys: string[], rows: AllocatedDevice[]) => { vm.selected = keys
       <span v-if="vm.selected.length">{{ feText('selectedCount') }} {{ vm.selected.length }} {{ feText('itemsUnit') }}</span>
       <j-permission-button hasPermission="facility/Configuration/Devices:save" type="primary"
         :disabled="vm.loading || !vm.selected.length" @click="vm.edit()">{{ feText('batchAllocate') }}</j-permission-button>
+      <AllocationImport :projects="vm.projects" @changed="vm.first" />
     </div>
     <j-pro-table row-key="id" mode="TABLE" type="PAGE" :columns="columns"
       :data-source="vm.rows" :loading="vm.loading" no-pagination :body-style="{ padding: 0 }"
       :row-selection="{ selectedRowKeys: vm.selected, onChange: select }"
-      :alert-show="false" :scroll="{ x: 950 }">
+      :alert-show="false" :scroll="{ x: 1050 }">
+      <template #energyType="row">
+        {{ allocationEnergyLabel(row.meterType ?? row.assetMeterType) }}
+      </template>
       <template #effective="row">{{ time(row.allocationSince) }}</template>
-      <template #configuration="row"><a-tag :color="!row.projectConfirmed ? 'default' : row.assetProjectId === row.projectId ? 'success' : 'processing'">{{ feText(!row.projectConfirmed ? 'allocationPending' : row.assetProjectId === row.projectId ? 'synchronized' : 'pendingSynchronization') }}</a-tag></template>
+      <template #configuration="row">
+        <a-tag v-if="!row.projectConfirmed">{{ feText('allocationPending') }}</a-tag>
+        <a-tag v-else-if="row.assetProjectId === row.projectId && (!row.meterType || row.assetMeterType === row.meterType)" color="success">{{ feText('synchronized') }}</a-tag>
+        <a-tag v-else color="processing">{{ feText('pendingSynchronization') }}</a-tag>
+      </template>
       <template #actions="row"><j-permission-button hasPermission="facility/Configuration/Devices:save" type="link" :disabled="vm.loading" @click="vm.edit([row])">{{ feText('allocate') }}</j-permission-button></template>
     </j-pro-table>
     <div class="allocation-pagination">
@@ -68,6 +81,11 @@ const select = (keys: string[], rows: AllocatedDevice[]) => { vm.selected = keys
       <a-alert v-if="vm.error" :message="vm.error" type="error" show-icon class="meter-form-error" />
       <a-form layout="vertical">
         <a-form-item :label="feText('project')" required><a-select v-model:value="vm.targetProject" :options="vm.projects" show-search option-filter-prop="label" /></a-form-item>
+        <a-form-item :label="feText('energyType')">
+          <a-select :value="vm.targetMeterType" :options="energyOptions" allow-clear
+            :placeholder="feText('allocationSelectEnergyType')"
+            @update:value="value => vm.changeMeterType(value as Exclude<MeterType, 'device'> | undefined)" />
+        </a-form-item>
       </a-form>
       <template #footer><a-space><j-permission-button hasPermission="facility/Configuration/Devices:save" type="primary" :loading="vm.saving" @click="vm.save">{{ feText('save') }}</j-permission-button><a-button @click="vm.opened = false">{{ feText('cancel') }}</a-button></a-space></template>
     </a-drawer>

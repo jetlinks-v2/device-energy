@@ -51,6 +51,23 @@ test('混合表计批量分配不会统一覆盖设备类型和安装空间', as
   scope.stop()
 })
 
+test('未选能源类型显示为空，清除已有类型后保存为普通设备', async () => {
+  const saved = []
+  const { useDeviceConfiguration } = load('useDeviceConfiguration', { allocate: async rows => saved.push(rows) })
+  const scope = vue.effectScope(), vm = scope.run(() => useDeviceConfiguration())
+  vm.edit([{ id: 'device', version: 1, projectId: 'p', meterType: 'device' }])
+  assert.equal(vm.targetMeterType.value, undefined)
+  await vm.save()
+  vm.edit([{ id: 'meter', version: 2, projectId: 'p', meterType: 'gas' }])
+  assert.equal(vm.targetMeterType.value, 'gas')
+  vm.changeMeterType()
+  assert.equal(vm.targetMeterType.value, undefined)
+  await vm.save()
+  assert.deepEqual(saved, [[{ id: 'device', version: 1, projectId: 'p' }],
+    [{ id: 'meter', version: 2, projectId: 'p', meterType: 'device' }]])
+  scope.stop()
+})
+
 test('项目分配完成状态只按项目确认判断，不要求重复配置类型', async () => {
   const requests = []
   const { useDeviceConfiguration } = load('useDeviceConfiguration', { deviceSlice: async (query, after) => {

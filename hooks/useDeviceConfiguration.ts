@@ -4,14 +4,16 @@ import { facility } from '../api'
 import { meterApi } from '../api/meterBilling'
 import { feText } from '../shared/i18n'
 import { messageOf, type Option, type Term } from '../shared/types'
-import type { AllocatedDevice, DeviceCatalogCursor } from '../shared/meterBilling'
+import type { AllocatedDevice, DeviceCatalogCursor, MeterType } from '../shared/meterBilling'
 
-/** 项目分配不提交表计类型和安装空间，避免覆盖各设备的能源配置及档案。 */
+/** 项目与能源类型一起保存，安装空间仍由设备档案维护。 */
 export function useDeviceConfiguration() {
   const projects = ref<Option[]>([]), projectId = ref<string>(), state = ref('all')
   const terms = ref<Term[]>([]), error = ref(''), saving = ref(false), syncing = ref(false)
   const selected = ref<string[]>([]), selectedRows = ref<AllocatedDevice[]>([]), editing = ref<AllocatedDevice[]>([])
   const opened = ref(false), targetProject = ref<string>()
+  const targetMeterType = ref<Exclude<MeterType, 'device'>>()
+  const meterTypeChanged = ref(false)
   const rows = ref<AllocatedDevice[]>([]), loading = ref(false), listError = ref('')
   const pageIndex = ref(0), nextCursor = ref<DeviceCatalogCursor | null>()
   const starts: (DeviceCatalogCursor | undefined)[] = [undefined]
@@ -63,6 +65,15 @@ export function useDeviceConfiguration() {
     if (!rows.length) { message.warning(feText('chooseDevices')); return }
     editing.value = rows; opened.value = true; error.value = ''
     targetProject.value = rows.every(row => row.projectId === rows[0].projectId) ? rows[0].projectId : undefined
+    const type = (row: AllocatedDevice) => row.meterType ?? row.assetMeterType
+    const initialType = type(rows[0])
+    targetMeterType.value = initialType !== 'device' && rows.every(row => type(row) === initialType)
+      ? initialType : undefined
+    meterTypeChanged.value = false
+  }
+  const changeMeterType = (type?: Exclude<MeterType, 'device'>) => {
+    targetMeterType.value = type
+    meterTypeChanged.value = true
   }
   const persist = async () => {
     if (saving.value) return
@@ -70,7 +81,7 @@ export function useDeviceConfiguration() {
     saving.value = true; error.value = ''
     try {
       await meterApi.allocate(editing.value.map(row => ({ id: row.id, version: row.version,
-        projectId: targetProject.value! })))
+        projectId: targetProject.value!, ...(meterTypeChanged.value ? { meterType: targetMeterType.value ?? 'device' } : {}) })))
       opened.value = false; clearSelection(); void reload()
       message.success(feText('allocationSavedPendingSync'))
     } catch (cause) { error.value = messageOf(cause) } finally { saving.value = false }
@@ -96,5 +107,5 @@ export function useDeviceConfiguration() {
     catch (cause) { error.value = messageOf(cause) }
   })
   return { projects, projectId, state, terms, rows, loading, listError, pageIndex, nextCursor, previous, next, retry,
-    error, saving, syncing, selected, selectedRows, editing, opened, targetProject, edit, save, sync }
+    error, saving, syncing, selected, selectedRows, editing, opened, targetProject, targetMeterType, changeMeterType, edit, save, sync, first }
 }

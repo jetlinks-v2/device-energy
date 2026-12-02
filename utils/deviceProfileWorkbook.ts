@@ -67,13 +67,13 @@ export async function createProfileWorkbook(devices: Device[], references: Profi
   return new Uint8Array(await workbook.xlsx.writeBuffer())
 }
 
-function styleHeader(row: ReturnType<Workbook['addWorksheet']>['lastRow']) {
+export function styleHeader(row: ReturnType<Workbook['addWorksheet']>['lastRow']) {
   if (!row) return
   row.height = 30
   row.eachCell(cell => { cell.font = { bold: true, color: { argb: 'FFFFFFFF' } }; cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1677FF' } } })
 }
 
-function textCell(value: CellValue): string {
+export function textCell(value: CellValue): string {
   if (value == null) return ''
   if (value instanceof Date) return value.toISOString().slice(0, 10)
   if (typeof value === 'object') {

@@ -31,11 +31,13 @@ export function useResource(resource: () => Resource, kind?: string, managed = f
     >([]),
     templateId = ref<string>()
   const references = usePlanReferences(resource, form, opened, options, error)
+  const meterTypes = new Map<string, FormValue>()
   const formFields = computed(() => resource().fields.map(field =>
     resource().path === 'energy/mappings' && field.key === 'deviceId' && form.deviceId &&
       !(options.devices || []).some(row => row.value === form.deviceId)
       ? { ...field, options: [...(options.devices || []), { value: String(form.deviceId), label: String(form.name || feText('historicalMeterDevice')), disabled: true }] } :
-    ['standards', 'cycles', 'plans'].includes(resource().path) && field.key === 'kind' && kind
+    (resource().path === 'energy/mappings' && field.key === 'energyType') ||
+    (['standards', 'cycles', 'plans'].includes(resource().path) && field.key === 'kind' && kind)
       ? { ...field, disabled: true } : field))
   let optionGeneration = 0
   const loadOptions = async () => {
@@ -59,9 +61,16 @@ export function useResource(resource: () => Resource, kind?: string, managed = f
           const items = ['projects', 'employees'].includes(source)
             ? await facility.options(source)
             : (await facility.query(source, { pageSize: 200, ...(resource().path === 'energy/mappings' && source === 'devices'
-              ? { terms: [{ column: 'energyEnabled', value: true }, { column: 'syncState', value: 'active' }] } : {}) })).data
+              ? { terms: [{ column: 'energyEnabled', value: true }, { column: 'syncState', value: 'active' },
+                  { column: 'meterType', termType: 'in', value: ['water', 'electricity', 'gas'] }] } : {}) })).data
           if (ticket !== optionGeneration) return
           options[source] = items.map((row) => ({ value: row.id, label: row.name || row.id }))
+          if (source === 'devices' && resource().path === 'energy/mappings') {
+            meterTypes.clear()
+            for (const row of items) meterTypes.set(row.id, row.meterType as FormValue)
+            const meterType = meterTypes.get(String(form.deviceId))
+            if (meterType) form.energyType = meterType
+          }
           if (source === 'projects' && resource().path === 'devices' && projectId.value && !options.projects.some(row => row.value === projectId.value)) projectId.value = undefined
         })
       )
@@ -84,6 +93,9 @@ export function useResource(resource: () => Resource, kind?: string, managed = f
   const change = (key: string, value: FormValue) => {
     if (['standards', 'cycles', 'plans'].includes(resource().path) && key === 'kind' && kind) return
     if (resource().path === 'groups' && key === 'projectId' && form.projectId !== value) form.deviceIds = []
+    if (resource().path === 'energy/mappings' && key === 'deviceId' && form.deviceId !== value) {
+      form.energyType = meterTypes.get(String(value))
+    }
     if (resource().path === 'plans' && ['projectId', 'kind'].includes(key) && form[key] !== value) {
       for (const field of ['standardId', 'cycleId', 'reviewerId']) form[field] = undefined
       form.groupIds = []
@@ -128,8 +140,11 @@ export function useResource(resource: () => Resource, kind?: string, managed = f
       error.value = feText('selectADeviceFirst')
       return
     }
+    if (template.energyType !== form.energyType) {
+      error.value = feText('allocationTemplateMismatch')
+      return
+    }
     form.metrics = clone(template.metrics) as FormValue
-    form.energyType = template.energyType as FormValue
     form.usagePropertyId = template.usagePropertyId as FormValue
     form.staleAfterSeconds = template.staleAfterSeconds as FormValue
     previewRows.value = []
