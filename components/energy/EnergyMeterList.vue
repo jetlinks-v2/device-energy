@@ -7,7 +7,7 @@ defineProps<{ rows: EnergyMeterRow[]; loading: boolean }>()
 const columns = [
   { title: feText('meter'), dataIndex: 'name', width: 200 },
   { title: feText('installationSpace'), dataIndex: 'spaceName', width: 200 },
-  { title: feText('status'), dataIndex: 'sourceState', width: 100 },
+  { title: feText('status'), dataIndex: 'sourceState', width: 130 },
   { title: feText('lastCollectionSuccess'), dataIndex: 'lastCollectionSuccessTime', width: 180 },
   { title: feText('eoPeriodUsage'), dataIndex: 'value', width: 145 },
   { title: feText('collectionFailureReason'), dataIndex: 'collectionError', width: 200 }

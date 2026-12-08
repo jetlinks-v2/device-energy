@@ -21,7 +21,7 @@ const columns = [
   { title: feText('deviceName'), dataIndex: 'deviceName', width: 180 },
   { title: feText('usageQuantity'), key: 'quantity', scopedSlots: true, width: 110, align: 'right' },
   { title: feText('billAmount'), key: 'amount', scopedSlots: true, width: 110, align: 'right' },
-  { title: feText('status'), key: 'state', scopedSlots: true, width: 110 },
+  { title: feText('status'), key: 'state', scopedSlots: true, width: 130 },
   { title: feText('actions'), key: 'actions', scopedSlots: true, width: 200, fixed: 'right' }
 ]
 const setTable = (value: unknown) => { vm.table = value as TableHandle | undefined }
