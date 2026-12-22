@@ -4,7 +4,7 @@
     "code": "facility-management",
     "name": "设施综合运营",
     "url": "/facility",
-    "owner": "app",
+    "owner": "iot",
     "sortIndex": 73,
     "icon": "ToolOutlined",
     "i18nMessages": {
@@ -23,7 +23,7 @@
         "code": "facility/Overview",
         "name": "综合工作台",
         "url": "/facility/overview",
-        "owner": "app",
+        "owner": "iot",
         "sortIndex": 1,
         "permissions": [
           {
@@ -114,7 +114,7 @@
         "code": "facility/Devices",
         "name": "设备资产",
         "url": "/facility/devices",
-        "owner": "app",
+        "owner": "iot",
         "sortIndex": 10,
         "permissions": [
           {
@@ -278,7 +278,7 @@
         "code": "facility/Inspection",
         "name": "巡检管理",
         "url": "/facility/inspection",
-        "owner": "app",
+        "owner": "iot",
         "sortIndex": 2,
         "permissions": [],
         "buttons": [],
@@ -306,7 +306,7 @@
             "code": "facility/Inspection/Tasks",
             "name": "任务",
             "url": "/facility/inspection/tasks",
-            "owner": "app",
+            "owner": "iot",
             "sortIndex": 1,
             "permissions": [
               {
@@ -485,7 +485,7 @@
             "code": "facility/Inspection/Standards",
             "name": "作业标准",
             "url": "/facility/inspection/standards",
-            "owner": "app",
+            "owner": "iot",
             "sortIndex": 2,
             "permissions": [
               {
@@ -620,7 +620,7 @@
             "code": "facility/Inspection/Cycles",
             "name": "周期计划",
             "url": "/facility/inspection/cycles",
-            "owner": "app",
+            "owner": "iot",
             "sortIndex": 3,
             "permissions": [
               {
@@ -755,7 +755,7 @@
             "code": "facility/Inspection/Plans",
             "name": "任务配置",
             "url": "/facility/inspection/plans",
-            "owner": "app",
+            "owner": "iot",
             "sortIndex": 4,
             "permissions": [
               {
@@ -933,7 +933,7 @@
             "code": "facility/Inspection/Groups",
             "name": "设备组",
             "url": "/facility/inspection/groups",
-            "owner": "app",
+            "owner": "iot",
             "sortIndex": 5,
             "permissions": [
               {
@@ -1071,7 +1071,7 @@
         "code": "facility/Maintenance",
         "name": "维保管理",
         "url": "/facility/maintenance",
-        "owner": "app",
+        "owner": "iot",
         "sortIndex": 3,
         "permissions": [],
         "buttons": [],
@@ -1099,7 +1099,7 @@
             "code": "facility/Maintenance/Tasks",
             "name": "任务",
             "url": "/facility/maintenance/tasks",
-            "owner": "app",
+            "owner": "iot",
             "sortIndex": 1,
             "permissions": [
               {
@@ -1278,7 +1278,7 @@
             "code": "facility/Maintenance/Standards",
             "name": "作业标准",
             "url": "/facility/maintenance/standards",
-            "owner": "app",
+            "owner": "iot",
             "sortIndex": 2,
             "permissions": [
               {
@@ -1413,7 +1413,7 @@
             "code": "facility/Maintenance/Cycles",
             "name": "周期计划",
             "url": "/facility/maintenance/cycles",
-            "owner": "app",
+            "owner": "iot",
             "sortIndex": 3,
             "permissions": [
               {
@@ -1548,7 +1548,7 @@
             "code": "facility/Maintenance/Plans",
             "name": "任务配置",
             "url": "/facility/maintenance/plans",
-            "owner": "app",
+            "owner": "iot",
             "sortIndex": 4,
             "permissions": [
               {
@@ -1726,7 +1726,7 @@
             "code": "facility/Maintenance/Groups",
             "name": "设备组",
             "url": "/facility/maintenance/groups",
-            "owner": "app",
+            "owner": "iot",
             "sortIndex": 5,
             "permissions": [
               {
@@ -1864,7 +1864,7 @@
         "code": "facility/Faults",
         "name": "故障管理",
         "url": "/facility/faults",
-        "owner": "app",
+        "owner": "iot",
         "sortIndex": 4,
         "permissions": [
           {
@@ -2039,7 +2039,7 @@
         "code": "facility/Energy",
         "name": "能源管理",
         "url": "/facility/energy",
-        "owner": "app",
+        "owner": "iot",
         "sortIndex": 5,
         "permissions": [
           {
@@ -2255,7 +2255,7 @@
         "code": "facility/Alerts",
         "name": "预警中心",
         "url": "/facility/alerts",
-        "owner": "app",
+        "owner": "iot",
         "sortIndex": 7,
         "permissions": [
           {
@@ -2477,7 +2477,7 @@
         "code": "facility/Notifications",
         "name": "消息通知",
         "url": "/facility/notifications",
-        "owner": "app",
+        "owner": "iot",
         "sortIndex": 8,
         "permissions": [
           {
@@ -2576,7 +2576,7 @@
         "code": "facility/Reports",
         "name": "统计报表",
         "url": "/facility/reports",
-        "owner": "app",
+        "owner": "iot",
         "sortIndex": 9,
         "permissions": [
           {
@@ -2689,7 +2689,7 @@
         "code": "system-management/Sync",
         "name": "设备同步状态",
         "url": "/system-management/sync",
-        "owner": "app",
+        "owner": "iot",
         "sortIndex": 13,
         "parentId": "facility-management",
         "permissions": [
@@ -2751,7 +2751,7 @@
         "code": "system-management/Operations",
         "name": "应用操作日志",
         "url": "/system-management/operations",
-        "owner": "app",
+        "owner": "iot",
         "sortIndex": 12,
         "parentId": "facility-management",
         "permissions": [
@@ -2813,7 +2813,7 @@
         "code": "facility/Employee",
         "name": "员工移动端",
         "url": "/facility/employee",
-        "owner": "app",
+        "owner": "iot",
         "sortIndex": 101,
         "parentId": "facility-management",
         "permissions": [
@@ -3076,7 +3076,7 @@
         "code": "facility/Configuration",
         "name": "配置管理",
         "url": "/facility/configuration",
-        "owner": "app",
+        "owner": "iot",
         "sortIndex": 11,
         "parentId": "facility-management",
         "permissions": [],
@@ -3107,7 +3107,7 @@
             "code": "facility/Configuration/Devices",
             "name": "设备归属配置",
             "url": "/facility/configuration/devices",
-            "owner": "app",
+            "owner": "iot",
             "sortIndex": 1,
             "parentId": "facility-Configuration",
             "permissions": [
@@ -3206,7 +3206,7 @@
             "code": "facility/Configuration/MeterBilling",
             "name": "水电气计费配置",
             "url": "/facility/configuration/meter-billing",
-            "owner": "app",
+            "owner": "iot",
             "sortIndex": 2,
             "parentId": "facility-Configuration",
             "permissions": [
@@ -3302,7 +3302,7 @@
         "code": "facility/Billing",
         "name": "计费出账",
         "url": "/facility/billing",
-        "owner": "app",
+        "owner": "iot",
         "sortIndex": 6,
         "parentId": "facility-management",
         "permissions": [
